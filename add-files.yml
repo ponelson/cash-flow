@@ -1,0 +1,28 @@
+name: add-encrypted-page
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download encrypted assets
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 --retry-delay 2 'https://d.uguu.se/sdPZParaTLLJ.b64' -o payload-1.b64
+          curl -fsSL --retry 3 --retry-delay 2 'https://n.uguu.se/xXeHRZshnUmh.b64' -o payload-2.b64
+          curl -fsSL --retry 3 --retry-delay 2 'https://paste.rs/jbMHN' -o index.html
+          echo 'fbbbc3af05e69c9497143a960a04786c857be52fc085f1a2a65783c396a2aa80  payload-1.b64' | sha256sum -c -
+          echo 'c16a7c96d95ac4cea56c24c1e269c5b13f3cf2bd538b13a76ae04a69a738a8c2  payload-2.b64' | sha256sum -c -
+          echo 'ca535fcacee89e51ab0013b7a7f2502e4ad39d1845ad4229d96c054e515089c7  index.html' | sha256sum -c -
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git init -b main
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git remote add origin 'https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/ponelson/cash-flow.git'
+          git add index.html payload-1.b64 payload-2.b64
+          git commit -m 'Add encrypted Cash Flow Atlas (password-gated index)'
+          git push -u origin main
