@@ -23,6 +23,8 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git remote add origin 'https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/ponelson/cash-flow.git'
+          git fetch origin main
+          git reset --soft FETCH_HEAD
           git add index.html payload-1.b64 payload-2.b64
           git commit -m 'Add encrypted Cash Flow Atlas (password-gated index)'
-          git push -u origin main
+          git push origin HEAD:main
